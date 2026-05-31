@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Notes PAU</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Paleta unificada de colores pastel */
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-main: #4a5568;
+            --text-muted: #718096;
+            --pastel-blue: #e3fafc;
+            --pastel-blue-dark: #1098ad;
+            --pastel-pink: #fff0f6;
+            --pastel-pink-dark: #d6336c;
+            --pastel-lavender: #f3f0ff;
+            --pastel-lavender-dark: #7048e8;
+            --pastel-green: #e6fcf5;
+            --pastel-green-dark: #0ca678;
+            --border-color: #edf2f7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 950px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(165, 180, 186, 0.2);
+            padding: 2.5rem;
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            gap: 2.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                padding: 1.5rem;
+                gap: 2rem;
+            }
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+        }
+
+        section {
+            margin-bottom: 1.5rem;
+            background-color: #fafbfc;
+            padding: 1.5rem;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+        }
+
+        h2 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 1.2rem;
+            color: #4a5568;
+        }
+
+        .grid-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        @media (max-width: 480px) {
+            .grid-inputs {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .input-group-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 0.5rem;
+            align-items: flex-end;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #64748b;
+        }
+
+        input[type="number"], input[type="text"] {
+            padding: 0.7rem 0.9rem;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            font-weight: 600;
+            color: var(--text-main);
+            background-color: #ffffff;
+            transition: border-color 0.2s;
+            width: 100%;
+        }
+
+        input[type="number"]:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: #cbd5e1;
+        }
+
+        select {
+            padding: 0.7rem;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            font-weight: 600;
+            color: var(--text-main);
+            background-color: #ffffff;
+            cursor: pointer;
+        }
+
+        /* Botón Limpiar */
+        .btn-clear {
+            width: 100%;
+            padding: 0.8rem;
+            background-color: #f1f5f9;
+            color: #64748b;
+            border: none;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 0.5rem;
+        }
+
+        .btn-clear:hover {
+            background-color: #e2e8f0;
+            color: #475569;
+        }
+
+        /* Panel de Resultados */
+        .results-panel {
+            background: var(--pastel-blue);
+            border-radius: 20px;
+            padding: 2.5rem 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid rgba(16, 152, 173, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .result-box {
+            text-align: center;
+            width: 100%;
+        }
+
+        .result-value {
+            font-weight: 700;
+            line-height: 1.1;
+            margin-top: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .score-14 { 
+            font-size: 4rem; 
+            color: var(--pastel-blue-dark); 
+        }
+        
+        .score-10 { 
+            font-size: 2.2rem; 
+            color: var(--text-main); 
+        }
+
+        .result-label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #668c92;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.5rem 1.2rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-top: 0.5rem;
+        }
+
+        .status-pass {
+            background-color: rgba(255, 255, 255, 0.6);
+            color: var(--pastel-green-dark);
+        }
+
+        .status-fail {
+            background-color: rgba(255, 255, 255, 0.6);
+            color: var(--pastel-pink-dark);
+        }
+
+        .info-note {
+            font-size: 0.8rem;
+            color: #728c90;
+            margin-top: 2rem;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        hr {
+            border: 0;
+            height: 1px;
+            background: rgba(16, 152, 173, 0.15);
+            width: 80%;
+            margin: 2rem 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="inputs-panel">
+        <h1>Simulador PAU</h1>
+        <p class="subtitle">Introduce tus notas para calcular la nota de admisión.</p>
+
+        <section style="background-color: var(--pastel-blue); border-color: rgba(16, 152, 173, 0.05);">
+            <h2 style="color: var(--pastel-blue-dark);">🎓 Tu Grado / Carrera</h2>
+            <div class="grid-inputs">
+                <div class="input-group" style="grid-column: span 2;">
+                    <label for="corte" style="color: var(--pastel-blue-dark);">Nota de Corte de Referencia (0 a 14)</label>
+                    <input type="number" id="corte" min="5" max="14" step="0.001" placeholder="Ej: 11.230" oninput="calcularNota()">
+                </div>
+            </div>
+        </section>
+
+        <section style="background-color: var(--pastel-lavender); border-color: rgba(112, 72, 232, 0.05);">
+            <h2 style="color: var(--pastel-lavender-dark);">🌸 Bachillerato (60%)</h2>
+            <div class="input-group">
+                <label for="bach" style="color: var(--pastel-lavender-dark);">Nota Media de Bachillerato</label>
+                <input type="number" id="bach" min="5" max="10" step="0.01" value="7.5" oninput="calcularNota()">
+            </div>
+        </section>
+
+        <section>
+            <h2>📘 Fase Obligatoria (40%)</h2>
+            <div class="grid-inputs">
+                <div class="input-group">
+                    <label for="obl1">Castellano</label>
+                    <input type="number" class="fase-obl" min="0" max="10" step="0.1" value="6.5" oninput="calcularNota()">
+                </div>
+                <div class="input-group">
+                    <label for="obl2">Catalán</label>
+                    <input type="number" class="fase-obl" min="0" max="10" step="0.1" value="7.0" oninput="calcularNota()">
+                </div>
+                <div class="input-group">
+                    <label for="obl3">Inglés</label>
+                    <input type="number" class="fase-obl" min="0" max="10" step="0.1" value="7.5" oninput="calcularNota()">
+                </div>
+                <div class="input-group">
+                    <label for="obl4">Hist. España / Filo.</label>
+                    <input type="number" class="fase-obl" min="0" max="10" step="0.1" value="6.0" oninput="calcularNota()">
+                </div>
+                <div class="input-group">
+                    <label for="obl5">Troncal Modalidad</label>
+                    <input type="number" class="fase-obl" min="0" max="10" step="0.1" value="6.8" oninput="calcularNota()">
+                </div>
+            </div>
+        </section>
+
+        <section style="background-color: var(--pastel-pink); border-color: rgba(214, 51, 108, 0.05);">
+            <h2 style="color: var(--pastel-pink-dark);">🌷 Fase Voluntaria (Opcional)</h2>
+            <div class="input-group" style="margin-bottom: 1rem;">
+                <label style="color: var(--pastel-pink-dark);">Asignatura específica 1</label>
+                <div class="input-group-row">
+                    <input type="number" id="vol1" class="fase-vol" min="0" max="10" step="0.1" value="7.5" oninput="calcularNota()">
+                    <select id="w1" onchange="calcularNota()">
+                        <option value="0.2">x 0.2</option>
+                        <option value="0.1">x 0.1</option>
+                    </select>
+                </div>
+            </div>
+            <div class="input-group">
+                <label style="color: var(--pastel-pink-dark);">Asignatura específica 2</label>
+                <div class="input-group-row">
+                    <input type="number" id="vol2" class="fase-vol" min="0" max="10" step="0.1" value="8.0" oninput="calcularNota()">
+                    <select id="w2" onchange="calcularNota()">
+                        <option value="0.2">x 0.2</option>
+                        <option value="0.1">x 0.1</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <button class="btn-clear" onclick="limpiarNotas()">🧹 Limpiar todas las notas</button>
+    </div>
+
+    <div class="results-panel" id="panel-derecho">
+        <div class="result-box">
+            <div class="result-label" id="label-14">Nota de Admisión</div>
+            <div class="result-value score-14" id="nota-14">--</div>
+            <div id="status-badge" class="status-badge">Calculando...</div>
+        </div>
+        
+        <hr id="separador">
+
+        <div class="result-box">
+            <div class="result-label" id="label-10">Nota de Acceso (Máx. 10)</div>
+            <div class="result-value score-10" id="nota-10">--</div>
+        </div>
+
+        <div class="info-note" id="info-pau">
+            En Cataluña la Fase Obligatoria consta de 5 asignaturas. Su media debe ser igual o mayor a 4.0 para poder calcular la nota final.
+        </div>
+    </div>
+</div>
+
+<script>
+    function calcularNota() {
+        const bach = parseFloat(document.getElementById('bach').value) || 0;
+        const notaCorte = parseFloat(document.getElementById('corte').value) || 0;
+        
+        // Media de la Fase Obligatoria (5 asignaturas)
+        const oblInputs = document.querySelectorAll('.fase-obl');
+        let sumaObl = 0;
+        let inputsContados = 0;
+        oblInputs.forEach(input => {
+            if(input.value !== "") {
+                sumaObl += parseFloat(input.value) || 0;
+                inputsContados++;
+            }
+        });
+        
+        const mediaObl = inputsContados > 0 ? (sumaObl / inputsContados) : 0;
+
+        const nota10El = document.getElementById('nota-10');
+        const nota14El = document.getElementById('nota-14');
+        const statusBadge = document.getElementById('status-badge');
+        const panelDerecho = document.getElementById('panel-derecho');
+
+        // Reset dinámico de estilos a los colores azul/verde pastel base
+        setPanelStyle("var(--pastel-blue)", "rgba(16, 152, 173, 0.1)", "#668c92", "rgba(16, 152, 173, 0.15)", "#728c90");
+        nota14El.style.color = "var(--pastel-blue-dark)";
+
+        // 1. Control de notas vacías iniciales
+        if (bach === 0 && inputsContados === 0) {
+            nota10El.textContent = "--";
+            nota14El.textContent = "--";
+            statusBadge.textContent = "Introduce tus notas";
+            statusBadge.className = "status-badge";
+            statusBadge.style.backgroundColor = "#e2e8f0";
+            statusBadge.style.color = "#475569";
+            return;
+        }
+
+        // 2. Validación: Fase obligatoria mínima de 4
+        if (inputsContados === 5 && mediaObl < 4) {
+            mostrarSuspenso("Fase Obligatoria < 4 (No Apto)");
+            return;
+        }
+
+        // Calcular Nota de Acceso (60% Bachillerato + 40% Fase Obligatoria)
+        let notaAcceso = (bach * 0.6) + (mediaObl * 0.4);
+        
+        // Debe ser mínimo un 5 globalmente para aprobar la PAU
+        if (inputsContados === 5 && notaAcceso < 5) {
+            mostrarSuspenso("Nota Acceso < 5 (No Apto)");
+            nota10El.textContent = notaAcceso.toFixed(3);
+            nota14El.textContent = notaAcceso.toFixed(3);
+            return;
+        }
+
+        nota10El.textContent = notaAcceso.toFixed(3);
+
+        // 3. Fase Voluntaria
+        const vol1 = parseFloat(document.getElementById('vol1').value) || 0;
+        const w1 = parseFloat(document.getElementById('w1').value);
+        const vol2 = parseFloat(document.getElementById('vol2').value) || 0;
+        const w2 = parseFloat(document.getElementById('w2').value);
+
+        let puntosExtra = 0;
+        if (vol1 >= 5) puntosExtra += vol1 * w1;
+        if (vol2 >= 5) puntosExtra += vol2 * w2;
+
+        let notaAdmision = notaAcceso + puntosExtra;
+        if (notaAdmision > 14) notaAdmision = 14;
+
+        nota14El.textContent = notaAdmision.toFixed(3);
+
+        // 4. Validación con la Nota de Corte
+        if (notaCorte > 0) {
+            if (notaAdmision < notaCorte) {
+                mostrarSuspenso(`Nota inferior a la de corte`);
+            } else {
+                setPanelStyle("var(--pastel-green)", "rgba(12, 166, 120, 0.1)", "#40c057", "rgba(12, 166, 120, 0.15)", "#2b8a3e");
+                nota14El.style.color = "var(--pastel-green-dark)";
+                statusBadge.textContent = `¡Nota suficiente! 🎉`;
+                statusBadge.className = "status-badge status-pass";
+            }
+        } else {
+            statusBadge.textContent = "¡PAU Superada! ✨";
+            statusBadge.className = "status-badge status-pass";
+        }
+    }
+
+    function setPanelStyle(bg, border, labelColor, hrBg, infoColor) {
+        const panel = document.getElementById('panel-derecho');
+        panel.style.backgroundColor = bg;
+        panel.style.borderColor = border;
+        document.getElementById('label-14').style.color = labelColor;
+        document.getElementById('label-10').style.color = labelColor;
+        document.getElementById('separador').style.background = hrBg;
+        document.getElementById('info-pau').style.color = infoColor;
+    }
+
+    function mostrarSuspenso(mensaje) {
+        document.getElementById('nota-14').style.color = "var(--pastel-pink-dark)";
+        setPanelStyle("var(--pastel-pink)", "rgba(214, 51, 108, 0.1)", "var(--pastel-pink-dark)", "rgba(214, 51, 108, 0.15)", "var(--pastel-pink-dark)");
+        const badge = document.getElementById('status-badge');
+        badge.textContent = mensaje;
+        badge.className = "status-badge status-fail";
+    }
+
+    // Función corregida eliminando el elemento 'carrera' que ya no existe
+    function limpiarNotas() {
+        document.getElementById('bach').value = "";
+        document.getElementById('corte').value = "";
+        
+        const oblInputs = document.querySelectorAll('.fase-obl');
+        oblInputs.forEach(input => input.value = "");
+
+        const volInputs = document.querySelectorAll('.fase-vol');
+        volInputs.forEach(input => input.value = "");
+
+        calcularNota();
+    }
+
+    window.onload = calcularNota;
+</script>
+
+</body>
+</html>
